@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}阅读目标{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3>设置阅读目标</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">目标类型</label>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="goal_type" id="daily_pages" value="daily_pages" checked>
+                            <label class="form-check-label" for="daily_pages">
+                                每日阅读页数
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="goal_type" id="monthly_pages" value="monthly_pages">
+                            <label class="form-check-label" for="monthly_pages">
+                                每月阅读页数
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="goal_type" id="books_per_year" value="books_per_year">
+                            <label class="form-check-label" for="books_per_year">
+                                每年阅读书籍数
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="target_value" class="form-label">目标值</label>
+                        <input type="number" id="target_value" name="target_value" class="form-control" placeholder="请输入目标值" min="0.1" step="0.1" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">设置目标</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3>我的阅读目标</h3>
+            </div>
+            <div class="card-body">
+                {% if goals %}
+                <ul class="list-group">
+                    {% for goal in goals %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5>{{ goal.goal_type|replace('_', ' ')|capitalize }}</h5>
+                                <p class="mb-0">目标值：{{ goal.target_value }}</p>
+                                <small>开始于：{{ goal.start_date.strftime('%Y-%m-%d') }}</small>
+                            </div>
+                            <div class="text-right">
+                                <div class="progress" style="height: 20px; width: 100px;">
+                                    {% set progress_percent = (goal.current_value / goal.target_value * 100) if goal.target_value > 0 else 0 %}
+                                    <div class="progress-bar" role="progressbar" style="width: {{ min(progress_percent, 100) }}%;" aria-valuenow="{{ goal.current_value }}" aria-valuemin="0" aria-valuemax="{{ goal.target_value }}">
+                                        {{ "%.0f"|format(progress_percent) }}%
+                                    </div>
+                                </div>
+                                <small class="mt-1 d-block">{{ goal.current_value }} / {{ goal.target_value }}</small>
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-center text-muted">您还没有设置任何阅读目标</p>
+                <p class="text-center">设置目标可以帮助您保持阅读习惯，提高阅读效率！</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

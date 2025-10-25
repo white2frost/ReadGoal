@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} - 详情{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2>{{ book.title }}</h2>
+            </div>
+            <div class="card-body">
+                <p><strong>作者：</strong>{{ book.author }}</p>
+                <p><strong>总页数：</strong>{{ book.total_pages }}</p>
+                <p><strong>当前页码：</strong>{{ book.current_page }}</p>
+                <p><strong>阅读进度：</strong>{{ "%.1f"|format((book.current_page / book.total_pages) * 100) }}%</p>
+                
+                <div class="progress mb-4" style="height: 25px;">
+                    <div class="progress-bar" role="progressbar" style="width: {{ (book.current_page / book.total_pages) * 100 }}%;" aria-valuenow="{{ book.current_page }}" aria-valuemin="0" aria-valuemax="{{ book.total_pages }}">
+                        {{ book.current_page }} / {{ book.total_pages }}
+                    </div>
+                </div>
+                
+                <!-- 更新进度表单 -->
+                <h3 class="mt-4">更新阅读进度</h3>
+                <form method="POST" id="progress_form">
+                    <input type="hidden" name="progress" value="1">
+                    <div class="input-group mb-3">
+                        <input type="number" name="current_page" class="form-control" value="{{ book.current_page }}" placeholder="请输入当前页码" min="0" max="{{ book.total_pages }}" required>
+                        <button type="submit" class="btn btn-primary">更新</button>
+                    </div>
+                </form>
+                
+                <!-- 阅读进度历史 -->
+                <h3 class="mt-4">阅读历史</h3>
+                {% if progress_updates %}
+                <ul class="list-group">
+                    {% for update in progress_updates %}
+                    <li class="list-group-item">
+                        {{ update.date.strftime('%Y-%m-%d %H:%M') }} - 阅读至第 {{ update.page_number }} 页
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">暂无阅读历史记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- 笔记和书摘部分 -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h3>添加笔记或书摘</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="note_form">
+                    <input type="hidden" name="note" value="1">
+                    <div class="mb-3">
+                        <label for="content" class="form-label">内容</label>
+                        <textarea id="content" name="content" class="form-control" rows="4" placeholder="输入笔记内容..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="page_number" class="form-label">页码</label>
+                        <input type="number" id="page_number" name="page_number" class="form-control" placeholder="页码（可选）" min="0">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">类型</label>
+                        <select name="is_quote" class="form-control">
+                            <option value="false">笔记</option>
+                            <option value="true">书摘</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">保存</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3>笔记和书摘</h3>
+            </div>
+            <div class="card-body">
+                {% if notes %}
+                <div class="notes-container">
+                    {% for note in notes %}
+                    <div class="note mb-3">
+                        {% if note.is_quote %}
+                        <div class="quote mb-2">{{ note.content }}</div>
+                        {% else %}
+                        <p>{{ note.content }}</p>
+                        {% endif %}
+                        <div class="d-flex justify-content-between text-muted">
+                            <small>{{ note.date.strftime('%Y-%m-%d') }}</small>
+                            {% if note.page_number %}
+                            <small>第 {{ note.page_number }} 页</small>
+                            {% endif %}
+                            <a href="{{ url_for('delete_note', note_id=note.id) }}" class="text-danger" onclick="return confirm('确定要删除这条笔记吗？')">删除</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">暂无笔记或书摘</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
